@@ -180,6 +180,15 @@ function Guide() {
       </div>
       <h3>Follow the evidence</h3>
       <p>
+        In the{" "}
+        <a className="link" href="#network" onClick={() => show(null)}>
+          network
+        </a>
+        , choose a landscape to explore a paper or a small circle to inspect a
+        finding. Filter by interpretation or switch to focal tests to see one
+        result per study. Use + and − to zoom, then drag to move.
+      </p>
+      <p>
         In Studies, explore the hypothesis, operationalization (how the claim
         was tested), context and evidence. Open any source to find the original
         figure, table or text.

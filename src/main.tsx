@@ -20,8 +20,16 @@ import {
 import { Evidence } from "./evidence";
 import { Icon } from "./icons";
 import "./style.css";
+import { Network } from "./network";
 
-const pages = ["Overview", "Studies", "Compare", "Evidence", "Sources"];
+const pages = [
+  "Overview",
+  "Network",
+  "Studies",
+  "Compare",
+  "Evidence",
+  "Sources",
+];
 const places = ["Guangdong, China", "Southern Chile", "Worldwide"];
 function Home() {
   const [filter, setFilter] = useState(0);
@@ -45,12 +53,12 @@ function Home() {
             of non-native fish?
           </p>
           <div className="actions">
-            <a className="btn solid" href="#compare">
-              <Icon name="compare" />
-              Compare studies
+            <a className="btn solid" href="#network">
+              <Icon name="network" />
+              Explore network
             </a>
-            <a className="btn" href="#evidence/0">
-              View evidence <Icon name="arrow" />
+            <a className="btn" href="#compare">
+              Compare studies <Icon name="arrow" />
             </a>
           </div>
         </div>
@@ -127,6 +135,9 @@ function Detail({ i }: { i: number }) {
             </div>
             <p>{s.limitation}</p>
             <External url={s.doi_url}>Open publication</External>
+            <a className="link" href={"#network/" + s.id}>
+              <Icon name="network" /> Show in network
+            </a>
             <a className="link" href={"#studies/" + ((i + 1) % 3)}>
               Next study <Icon name="arrow" />
             </a>
@@ -356,6 +367,8 @@ function App() {
       >
         {page === "Overview" ? (
           <Home />
+        ) : page === "Network" ? (
+          <Network />
         ) : page === "Compare" ? (
           <Compare />
         ) : page === "Sources" ? (
