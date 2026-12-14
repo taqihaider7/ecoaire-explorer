@@ -1,0 +1,486 @@
+{
+  "schema_version": "1.0",
+  "selection": "B",
+  "topic": "Biotic resistance in freshwater fish",
+  "network": {
+    "name": "Biotic resistance hypothesis",
+    "id": "BR",
+    "url": "https://v2020.hi-knowledge.org/invasion-biology/",
+    "workbook_url": "https://v2020.hi-knowledge.org/invasion-biology/excel/Hi-K_Biotic_resistance.xlsx",
+    "sheet": "Relevant papers",
+    "sha256": "f5ed24711d66c39c70a0e53371c33ab72ffd0eb2c50701d7ba2ebbc577147e77",
+    "columns": {
+      "E": "expert_label",
+      "F": "biodiversity",
+      "G": "resistance",
+      "AF": "habitat",
+      "AH": "design",
+      "AI": "setting"
+    }
+  },
+  "question": "Does greater native fish richness limit the growth or establishment of non-native fish?",
+  "rules": {
+    "hypotheses": "Study-specific paraphrases of the biotic resistance predictions. Source locators accompany each component.",
+    "classification": "Workbook labels apply to publications. App labels apply to the stated test. A non-significant adjusted test is neutral. A significant opposite raw trend is marked contradicts for that comparison only. Context findings are outside the direct test.",
+    "comparison": "Do not rank or average R², R, rank correlations, regression coefficients or percentage contributions. R² carries no sign. Direction follows the authors. Multiple rows can reuse the same observations.",
+    "p_values": "Keep the operator with the p value. Null means no test supplied for this quantity. Preserve three decimals for correlation and p values.",
+    "primary": "One focal test per paper chosen for comparison, not a claim about preregistration. Extraction uses published summaries only.",
+    "disclosure": "AI assistance was used to structure and check the extraction and draft summaries. No raw observations were reconstructed."
+  },
+  "studies": [
+    {
+      "id": "gu2014",
+      "short_name": "Gu et al. (2014)",
+      "authors": "Gu DE, Luo D, Xu M, Ma GM, Mu XD, Luo JR, Hu YC",
+      "year": 2014,
+      "title": "Species diversity defends against the invasion of Nile tilapia (Oreochromis niloticus)",
+      "publication": "Knowledge and Management of Aquatic Ecosystems 414, 07",
+      "doi": "10.1051/kmae/2014018",
+      "doi_url": "https://doi.org/10.1051/kmae/2014018",
+      "full_text": "https://www.kmae-journal.org/articles/kmae/pdf/2014/03/kmae140013.pdf",
+      "scale": "Local",
+      "place": "Guangdong, China",
+      "design": "Field surveys and a controlled experiment",
+      "workbook": {
+        "row": 71,
+        "expert_label": "Supported",
+        "biodiversity": "Number of native species",
+        "resistance": "Biomass of exotic species",
+        "habitat": "Freshwater",
+        "design": "Experimental",
+        "setting": "Lab/Field"
+      },
+      "hoce": {
+        "H": {
+          "text": "Does a richer fish community suppress the biomass and growth of Nile tilapia?",
+          "locator": "Abstract and end of Introduction, pp. 07p1–3"
+        },
+        "O": {
+          "text": "The team measured tilapia weight and its share of total catch. They then measured relative growth over two weeks across five levels of fish richness.",
+          "locator": "Methods, Experiments 1 and 2, pp. 07p3–5"
+        },
+        "C": {
+          "text": "Five sites yielded 16 surveys in 2011–2013. The 2013 experiment used seven mesocosms, each with three smaller units. All treatments included tilapia.",
+          "locator": "Figure 1 and Methods, pp. 07p3–4"
+        },
+        "E": {
+          "text": "Tilapia made up a smaller share of the catch at higher richness. Its relative growth also declined in the experiment. Both findings support resistance through reduced performance.",
+          "locator": "Results, p. 07p6, Figures 3–6, pp. 07p6–8"
+        }
+      },
+      "app_verdict": "supports",
+      "limitation": "Slower growth alone cannot show whether tilapia established a self-reproducing population. Species identity also varied among experimental treatments.",
+      "findings": [
+        {
+          "id": "G1",
+          "label": "Catch share by site",
+          "role": "field",
+          "sample_size": 5,
+          "sample_unit": "sites",
+          "predictor": "Recorded fish richness",
+          "predictor_unit": "species",
+          "outcome": "Log tilapia share of catch mass",
+          "outcome_unit": "ln(kg/kg)",
+          "method": "Linear regression",
+          "adjustment": "Unadjusted",
+          "statistic": "R²",
+          "value": 0.988,
+          "F": 254.8,
+          "p_operator": "=",
+          "p_value": 0.001,
+          "direction": "negative",
+          "interpretation": "supports",
+          "summary": "The share was lower at sites with more fish species.",
+          "locator": "Results, Experiment 1, p. 07p6. Figure 3, p. 07p6.",
+          "url": "https://www.kmae-journal.org/articles/kmae/pdf/2014/03/kmae140013.pdf#page=6"
+        },
+        {
+          "id": "G2",
+          "label": "Catch share by survey",
+          "role": "field",
+          "sample_size": 16,
+          "sample_unit": "surveys at five sites",
+          "predictor": "Recorded fish richness",
+          "predictor_unit": "species",
+          "outcome": "Log tilapia share of catch mass",
+          "outcome_unit": "ln(kg/kg)",
+          "method": "Linear regression",
+          "adjustment": "Unadjusted",
+          "statistic": "R²",
+          "value": 0.798,
+          "F": 55.14,
+          "p_operator": "<",
+          "p_value": 0.001,
+          "direction": "negative",
+          "interpretation": "supports",
+          "summary": "The same negative association appeared across survey visits.",
+          "locator": "Results, Experiment 1, p. 07p6. Figure 4, p. 07p7.",
+          "url": "https://www.kmae-journal.org/articles/kmae/pdf/2014/03/kmae140013.pdf#page=7"
+        },
+        {
+          "id": "G3",
+          "label": "Total tilapia catch",
+          "role": "field",
+          "sample_size": 16,
+          "sample_unit": "surveys at five sites",
+          "predictor": "Recorded fish richness",
+          "predictor_unit": "species",
+          "outcome": "Total tilapia catch mass",
+          "outcome_unit": "kg",
+          "method": "Linear regression",
+          "adjustment": "Unadjusted",
+          "statistic": "R²",
+          "value": 0.458,
+          "F": 11.83,
+          "p_operator": "=",
+          "p_value": 0.004,
+          "direction": "negative",
+          "interpretation": "supports",
+          "summary": "Tilapia catch mass fell as recorded species count increased.",
+          "locator": "Results, Experiment 1, p. 07p6. Figure 5, p. 07p7.",
+          "url": "https://www.kmae-journal.org/articles/kmae/pdf/2014/03/kmae140013.pdf#page=7"
+        },
+        {
+          "id": "G4",
+          "label": "Relative growth",
+          "role": "primary",
+          "sample_size": null,
+          "sample_unit": "Five richness levels. Seven treatment combinations, each replicated three times.",
+          "predictor": "Total fish richness including tilapia",
+          "predictor_unit": "species",
+          "outcome": "Two-week relative growth",
+          "outcome_unit": "g/g",
+          "method": "Linear regression",
+          "adjustment": "Richness treatments with different species combinations",
+          "statistic": "R²",
+          "value": 0.673,
+          "F": 39.02,
+          "p_operator": "<",
+          "p_value": 0.001,
+          "direction": "negative",
+          "interpretation": "supports",
+          "summary": "Mean relative growth fell from 1.98 to 0.38 g/g across the five richness levels.",
+          "locator": "Experiment 2, Methods p. 07p4, Results p. 07p6, Figure 6 p. 07p8.",
+          "url": "https://www.kmae-journal.org/articles/kmae/pdf/2014/03/kmae140013.pdf#page=8"
+        }
+      ],
+      "measurement_notes": [
+        "The field methods report fish species counts. The workbook describes the predictor as native species count. No native-only field counts were inferred.",
+        "The experimental x-axis counts tilapia. Subtracting the one focal species gives 0–4 native species.",
+        "Relative growth = (final mass − initial mass) / initial mass. The Results prose uses grams, but the formula and Figure 6 indicate g/g. The displayed values follow the formula.",
+        "Treat the five treatment means as published summaries. No raw replicate values or uncertainty type inferred."
+      ],
+      "series": {
+        "finding": "G4",
+        "measure": "Mean relative growth",
+        "unit": "g/g",
+        "source": "Results, Experiment 2, p. 07p6. Figure 6, p. 07p8.",
+        "values": [
+          {
+            "total_species": 1,
+            "native_species_derived": 0,
+            "mean": 1.98
+          },
+          {
+            "total_species": 2,
+            "native_species_derived": 1,
+            "mean": 1.02
+          },
+          {
+            "total_species": 3,
+            "native_species_derived": 2,
+            "mean": 0.89
+          },
+          {
+            "total_species": 4,
+            "native_species_derived": 3,
+            "mean": 0.64
+          },
+          {
+            "total_species": 5,
+            "native_species_derived": 4,
+            "mean": 0.38
+          }
+        ]
+      }
+    },
+    {
+      "id": "habit2012",
+      "short_name": "Habit et al. (2012)",
+      "authors": "Habit E, Gonzalez J, Ruzzante DE, Walde SJ",
+      "year": 2012,
+      "title": "Native and introduced fish species richness in Chilean Patagonian lakes: inferences on invasion mechanisms using salmonid-free lakes",
+      "publication": "Diversity and Distributions 18, 1153–1165",
+      "doi": "10.1111/j.1472-4642.2012.00906.x",
+      "doi_url": "https://doi.org/10.1111/j.1472-4642.2012.00906.x",
+      "full_text": "https://www.academia.edu/11993188/Native_and_introduced_fish_species_richness_in_Chilean_Patagonian_lakes_inferences_on_invasion_mechanisms_using_salmonid_free_lakes",
+      "scale": "Regional",
+      "place": "Southern Chile, including Patagonia",
+      "design": "Comparative lake survey",
+      "workbook": {
+        "row": 73,
+        "expert_label": "Questioned",
+        "biodiversity": "Number of native species",
+        "resistance": "Number of exotic species",
+        "habitat": "Freshwater",
+        "design": "Observational or correlational",
+        "setting": "Field"
+      },
+      "hoce": {
+        "H": {
+          "text": "Do lakes with more native fish species host fewer introduced salmonid species?",
+          "locator": "Abstract, Aim, and final paragraph of Introduction"
+        },
+        "O": {
+          "text": "The team compared native and introduced species counts per lake. They removed the effects of temperature and lake area in stages and classified dominance using gillnet catches.",
+          "locator": "Methods, fish sampling and Analyses. Figure 2c and Table 3."
+        },
+        "C": {
+          "text": "The survey covered 63 lakes in 15 river basins from 2006 to 2011. Fifteen lakes were salmonid-free. Waterway connections and barriers varied among lakes.",
+          "locator": "Methods, measurement of natural environmental variables. Figure 1 and Results, Salmonid dominance."
+        },
+        "E": {
+          "text": "The raw association was positive. After accounting for temperature and lake area, the authors found no significant association. These data give no clear support for a protective effect.",
+          "locator": "Results, Gradients of species richness and composition, paragraph citing Figure 2c. Discussion, Introduced species."
+        }
+      },
+      "app_verdict": "neutral",
+      "limitation": "A lake may lack salmonids because they could not reach it. A survey of species counts cannot isolate competition from access.",
+      "findings": [
+        {
+          "id": "H1",
+          "label": "Raw lake comparison",
+          "role": "sensitivity",
+          "sample_size": 63,
+          "sample_unit": "lakes",
+          "predictor": "Native fish richness",
+          "predictor_unit": "species per lake",
+          "outcome": "Introduced salmonid richness",
+          "outcome_unit": "species per lake",
+          "method": "Correlation",
+          "adjustment": "None",
+          "statistic": "R",
+          "value": 0.4,
+          "F": null,
+          "p_operator": "=",
+          "p_value": 0.001,
+          "direction": "positive",
+          "interpretation": "contradicts",
+          "summary": "The raw association runs opposite to the prediction. Shared environmental conditions can produce this pattern.",
+          "locator": "Results, Gradients of species richness and composition, text citing Figure 2c (article copy p. 5). Raw association in Figure 2c.",
+          "url": "https://www.academia.edu/11993188/Native_and_introduced_fish_species_richness_in_Chilean_Patagonian_lakes_inferences_on_invasion_mechanisms_using_salmonid_free_lakes"
+        },
+        {
+          "id": "H2",
+          "label": "Temperature adjustment",
+          "role": "sensitivity",
+          "sample_size": 63,
+          "sample_unit": "lakes",
+          "predictor": "Native fish richness",
+          "predictor_unit": "species per lake",
+          "outcome": "Introduced salmonid richness",
+          "outcome_unit": "species per lake",
+          "method": "Residual association, reported R",
+          "adjustment": "Mean annual temperature",
+          "statistic": "R",
+          "value": 0.206,
+          "F": null,
+          "p_operator": "=",
+          "p_value": 0.105,
+          "direction": "positive",
+          "interpretation": "neutral",
+          "summary": "After temperature adjustment the relationship was weaker and non-significant.",
+          "locator": "Results, Gradients of species richness and composition, text citing Figure 2c (article copy p. 5). Sentence on removing temperature.",
+          "url": "https://www.academia.edu/11993188/Native_and_introduced_fish_species_richness_in_Chilean_Patagonian_lakes_inferences_on_invasion_mechanisms_using_salmonid_free_lakes"
+        },
+        {
+          "id": "H3",
+          "label": "Temperature and area",
+          "role": "primary",
+          "sample_size": 63,
+          "sample_unit": "lakes",
+          "predictor": "Native fish richness",
+          "predictor_unit": "species per lake",
+          "outcome": "Introduced salmonid richness",
+          "outcome_unit": "species per lake",
+          "method": "Residual association, reported R",
+          "adjustment": "Mean annual temperature and lake area",
+          "statistic": "R",
+          "value": 0.069,
+          "F": null,
+          "p_operator": "=",
+          "p_value": 0.589,
+          "direction": "positive",
+          "interpretation": "neutral",
+          "summary": "After both adjustments, there was no significant relationship between the species counts.",
+          "locator": "Results, Gradients of species richness and composition, text citing Figure 2c (article copy p. 5). Residual regression after temperature and area.",
+          "url": "https://www.academia.edu/11993188/Native_and_introduced_fish_species_richness_in_Chilean_Patagonian_lakes_inferences_on_invasion_mechanisms_using_salmonid_free_lakes"
+        },
+        {
+          "id": "H4",
+          "label": "Connectivity and dominance",
+          "role": "context",
+          "sample_size": 63,
+          "sample_unit": "lakes surveyed",
+          "predictor": "Lake connectivity",
+          "predictor_unit": "connectivity index",
+          "outcome": "Temperature-adjusted salmonid dominance",
+          "outcome_unit": "residual of dominance class",
+          "method": "Multiple regression",
+          "adjustment": "Temperature removed, with lake size, road access and land use in the model",
+          "statistic": "Coefficient",
+          "value": 1.744,
+          "F": null,
+          "p_operator": "<",
+          "p_value": 0.001,
+          "direction": "positive",
+          "interpretation": "context",
+          "summary": "Lake connectivity predicted salmonid dominance. This model addresses an alternative explanation.",
+          "locator": "Table 3, Lake connectivity row (t = 3.950). Results, Salmonid dominance.",
+          "url": "https://www.academia.edu/11993188/Native_and_introduced_fish_species_richness_in_Chilean_Patagonian_lakes_inferences_on_invasion_mechanisms_using_salmonid_free_lakes"
+        }
+      ],
+      "measurement_notes": [
+        "The published author is Evelyn Habit. Row 73 uses a different first initial. Matched by full title, journal and year.",
+        "R is the authors’ reported correlation. The three analyses use the same lakes. Figure 2c shows the unadjusted pattern only.",
+        "Four gillnet classes distinguish lakes free of salmonids, native dominance, co-dominance and salmonid dominance. Table 3 tests connectivity in a separate dominance model.",
+        "The article copy uses pages 1–13. Its p. 5 corresponds to journal p. 1157."
+      ]
+    },
+    {
+      "id": "leprieur2008",
+      "short_name": "Leprieur et al. (2008)",
+      "authors": "Leprieur F, Beauchard O, Blanchet S, Oberdorff T, Brosse S",
+      "year": 2008,
+      "title": "Fish Invasions in the World’s River Systems: When Natural Processes Are Blurred by Human Activities",
+      "publication": "PLOS Biology 6(2), e28, 404–410",
+      "doi": "10.1371/journal.pbio.0060028",
+      "doi_url": "https://doi.org/10.1371/journal.pbio.0060028",
+      "full_text": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0060028&type=printable",
+      "scale": "Global",
+      "place": "River basins worldwide",
+      "design": "Observational comparison across river basins",
+      "workbook": {
+        "row": 95,
+        "expert_label": "Questioned",
+        "biodiversity": "Number of native species",
+        "resistance": "Number of exotic species",
+        "habitat": "Freshwater",
+        "design": "Observational or correlational",
+        "setting": "Field"
+      },
+      "hoce": {
+        "H": {
+          "text": "After accounting for human activity and environmental conditions, do basins with more native species support fewer established non-native fish species?",
+          "locator": "Introduction, pp. 404–405, paragraph predicting a negative association"
+        },
+        "O": {
+          "text": "The authors counted non-native species with self-reproducing populations. They compared native richness with residual non-native counts after a Poisson model accounted for six other predictors.",
+          "locator": "Materials and Methods, databases and modelling method, pp. 408–409"
+        },
+        "C": {
+          "text": "The map includes 1,055 basins and 9,968 fish species. The adjusted analysis uses 597 basins with all seven predictors available.",
+          "locator": "Figure 1, p. 406, and Table 1, p. 407"
+        },
+        "E": {
+          "text": "The adjusted association was slightly negative and statistically inconclusive. Human activity indicators accounted for the largest share of the independent contributions in a separate model.",
+          "locator": "Results, p. 405, Tables 1–2, p. 407"
+        }
+      },
+      "app_verdict": "neutral",
+      "limitation": "Basin-wide counts cannot reveal competition at a local site. Human activity indicators stand in for potential introductions and habitat disturbance.",
+      "findings": [
+        {
+          "id": "L1",
+          "label": "Adjusted basin association",
+          "role": "primary",
+          "sample_size": 597,
+          "sample_unit": "river basins with complete predictors",
+          "predictor": "Native fish richness",
+          "predictor_unit": "species per basin",
+          "outcome": "Established non-native richness",
+          "outcome_unit": "residuals of species count per basin",
+          "method": "Spearman correlation with Poisson model residuals",
+          "adjustment": "Altitude range, basin area, net primary productivity, GDP, urban land percentage and population density",
+          "statistic": "Spearman rho",
+          "value": -0.034,
+          "F": null,
+          "p_operator": "=",
+          "p_value": 0.4,
+          "direction": "negative",
+          "interpretation": "neutral",
+          "summary": "The weak negative correlation was not significant. The authors found no support for resistance at this scale.",
+          "locator": "Table 1, p. 407, final row under biotic resistance. Bonferroni threshold 0.006.",
+          "url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0060028&type=printable#page=4"
+        },
+        {
+          "id": "L2",
+          "label": "Native richness contribution",
+          "role": "context",
+          "sample_size": 597,
+          "sample_unit": "river basins with complete predictors",
+          "predictor": "Native fish richness",
+          "predictor_unit": "species per basin",
+          "outcome": "Non-native fish richness",
+          "outcome_unit": "species per basin",
+          "method": "Hierarchical partitioning",
+          "adjustment": "All subsets of seven predictors",
+          "statistic": "Independent contribution (%)",
+          "value": 5.16,
+          "F": null,
+          "p_operator": null,
+          "p_value": null,
+          "direction": "unsigned",
+          "interpretation": "context",
+          "summary": "Native richness accounted for 5.16% of the total independent contribution. This percentage has no direction.",
+          "locator": "Table 2, p. 407, Number of native species row. Modelling method, pp. 408–409.",
+          "url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0060028&type=printable#page=4"
+        }
+      ],
+      "measurement_notes": [
+        "Table 1 includes two rows for native species count. The resistance test is the final row. The acceptance test adjusts for a different predictor set.",
+        "Table 2 percentages represent shares of the total independent contribution. They do not measure total variation explained or effect direction."
+      ],
+      "correction": {
+        "url": "https://doi.org/10.1371/journal.pbio.0060322",
+        "summary": "PLOS corrected supporting Dataset S1. The published figures and analyses were unaffected."
+      },
+      "series": {
+        "finding": "L2",
+        "measure": "Share of total independent contribution",
+        "unit": "%",
+        "source": "Table 2, p. 407",
+        "values": [
+          {
+            "predictor": "GDP",
+            "share": 43.06
+          },
+          {
+            "predictor": "Urban area (%)",
+            "share": 13.94
+          },
+          {
+            "predictor": "Population density",
+            "share": 13.36
+          },
+          {
+            "predictor": "Native species count",
+            "share": 5.16
+          },
+          {
+            "predictor": "Altitudinal range",
+            "share": 7.11
+          },
+          {
+            "predictor": "Basin area",
+            "share": 15.08
+          },
+          {
+            "predictor": "Net primary productivity",
+            "share": 2.26
+          }
+        ]
+      }
+    }
+  ]
+}
