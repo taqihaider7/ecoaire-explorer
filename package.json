@@ -1,0 +1,28 @@
+{
+  "name": "ecoaire-explorer",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --base=./ --outDir docs --emptyOutDir && node scripts/finish-build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "vite preview --outDir docs",
+    "test:browser": "playwright test"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.2",
+    "prettier": "^3.7.4",
+    "@playwright/test": "^1.57.0"
+  }
+}
