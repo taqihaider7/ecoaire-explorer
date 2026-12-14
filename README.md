@@ -6,6 +6,14 @@ Does a richer fish community limit the growth or establishment of non-native fis
 
 ![Overview with filters for three scales and links to the studies](screenshots/overview.jpg)
 
+## [Explore the evidence network](https://taqihaider7.github.io/ecoaire-explorer/#network)
+
+Select a landscape to read the paper’s hypothesis, operationalization, context or evidence. Select a smaller circle for the finding, statistic and source. Each selection has its own link. For example, compare the [raw lake counts](https://taqihaider7.github.io/ecoaire-explorer/#network/H1) with the [adjusted result](https://taqihaider7.github.io/ecoaire-explorer/#network/H3).
+
+**Focal tests** shows one result per paper. **All findings** includes related tests and contextual analyses. The symbols filter findings by interpretation. The counts describe this three-paper selection only. Zoom in and drag to pan, or use Tab and Enter to inspect nodes. Reset restores the full network.
+
+![Network of three studies and ten findings](screenshots/network.jpg)
+
 ## A short tour
 
 1. Open **Compare** and choose **Operationalization**. Compare tilapia catch and relative growth with the number of introduced salmonids in lakes and the number of established non-native fish species in basins.
