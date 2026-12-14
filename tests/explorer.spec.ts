@@ -39,6 +39,8 @@ test("deep links open directly without horizontal page overflow", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   for (const hash of [
     "overview",
+    "network",
+    "network/H3",
     "studies/2",
     "compare",
     "evidence/0",
@@ -58,4 +60,30 @@ test("deep links open directly without horizontal page overflow", async ({
     ).toBe(true);
   }
   expect(errors).toEqual([]);
+});
+
+test("network filters preserve the three primary tests and their sources", async ({
+  page,
+}) => {
+  await page.goto("./#network");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await expect(page.locator(".leaf")).toHaveCount(10);
+  await click("Focal tests");
+  await expect(page.locator(".leaf")).toHaveCount(3);
+  await click("Neutral 2");
+  await expect(page.locator(".leaf")).toHaveCount(2);
+  await click("Temperature and area · Neutral");
+  await expect(page).toHaveURL(/#network\/H3$/);
+  await expect(page.locator(".inspect")).toContainText("p = 0.589");
+  await click("Inspect source");
+  await expect(page.getByRole("dialog")).toContainText("Figure 2c");
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.locator(".inspect")).toContainText("Temperature and area");
+  await click("Zoom in");
+  await expect(page.locator(".map-control")).toContainText("125%");
+  await click("Reset");
+  await expect(page.locator(".leaf")).toHaveCount(10);
+  await expect(page.locator(".map-control")).toContainText("100%");
 });
