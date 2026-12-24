@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "selection": "B",
   "topic": "Biotic resistance in freshwater fish",
   "network": {
@@ -18,14 +18,15 @@
       "AI": "setting"
     }
   },
-  "question": "Does greater native fish richness limit the growth or establishment of non-native fish?",
+  "question": "Does a richer native fish community limit an invader’s growth, occurrence or establishment?",
   "rules": {
     "hypotheses": "Study-specific paraphrases of the biotic resistance predictions. Source locators accompany each component.",
     "classification": "Workbook labels apply to publications. App labels apply to the stated test. A non-significant adjusted test is neutral. A significant opposite raw trend is marked contradicts for that comparison only. Context findings are outside the direct test.",
     "comparison": "Do not rank or average R², R, rank correlations, regression coefficients or percentage contributions. R² carries no sign. Direction follows the authors. Multiple rows can reuse the same observations.",
     "p_values": "Keep the operator with the p value. Null means no test supplied for this quantity. Preserve three decimals for correlation and p values.",
     "primary": "One focal test per paper chosen for comparison, not a claim about preregistration. Extraction uses published summaries only.",
-    "disclosure": "AI assistance was used to structure and check the extraction and draft summaries. No raw observations were reconstructed."
+    "disclosure": "AI assistance was used to structure and check the extraction and draft summaries. No raw observations were reconstructed.",
+    "chart_rows": "Chart selections use stable IDs within a study. The five growth means and seven predictor shares are summaries within analyses. Neither set adds independent tests."
   },
   "studies": [
     {
@@ -56,7 +57,7 @@
           "locator": "Abstract and end of Introduction, pp. 07p1–3"
         },
         "O": {
-          "text": "The team measured tilapia weight and its share of total catch. They then measured relative growth over two weeks across five levels of fish richness.",
+          "text": "In the field, Gu measured tilapia catch mass and its share of total catch against recorded fish richness. In the experiment, all five richness levels included tilapia. Growth was measured relative to initial mass over two weeks.",
           "locator": "Methods, Experiments 1 and 2, pp. 07p3–5"
         },
         "C": {
@@ -64,7 +65,7 @@
           "locator": "Figure 1 and Methods, pp. 07p3–4"
         },
         "E": {
-          "text": "Tilapia made up a smaller share of the catch at higher richness. Its relative growth also declined in the experiment. Both findings support resistance through reduced performance.",
+          "text": "At higher recorded richness, tilapia catch mass and catch share were lower. In the experiment mean relative growth fell from 1.98 to 0.38 g/g as native richness rose from zero to four species.",
           "locator": "Results, p. 07p6, Figures 3–6, pp. 07p6–8"
         }
       },
@@ -165,9 +166,9 @@
         }
       ],
       "measurement_notes": [
-        "The field methods report fish species counts. The workbook describes the predictor as native species count. No native-only field counts were inferred.",
+        "The field surveys counted recorded fish species. The workbook describes native richness, but the field counts do not isolate native species. Catch share can fall when the total catch rises even if tilapia mass stays constant.",
         "The experimental x-axis counts tilapia. Subtracting the one focal species gives 0–4 native species.",
-        "Relative growth = (final mass − initial mass) / initial mass. The Results prose uses grams, but the formula and Figure 6 indicate g/g. The displayed values follow the formula.",
+        "Relative growth is the gain in mass divided by initial mass. The results text uses grams. The formula and Figure 6 give a ratio in g/g.",
         "Treat the five treatment means as published summaries. No raw replicate values or uncertainty type inferred."
       ],
       "series": {
@@ -179,27 +180,37 @@
           {
             "total_species": 1,
             "native_species_derived": 0,
-            "mean": 1.98
+            "mean": 1.98,
+            "id": "G4-0",
+            "locator": "Figure 6, p. 07p8, 1 total species including tilapia. Mean reported in Experiment 2 results, p. 07p6."
           },
           {
             "total_species": 2,
             "native_species_derived": 1,
-            "mean": 1.02
+            "mean": 1.02,
+            "id": "G4-1",
+            "locator": "Figure 6, p. 07p8, 2 total species including tilapia. Mean reported in Experiment 2 results, p. 07p6."
           },
           {
             "total_species": 3,
             "native_species_derived": 2,
-            "mean": 0.89
+            "mean": 0.89,
+            "id": "G4-2",
+            "locator": "Figure 6, p. 07p8, 3 total species including tilapia. Mean reported in Experiment 2 results, p. 07p6."
           },
           {
             "total_species": 4,
             "native_species_derived": 3,
-            "mean": 0.64
+            "mean": 0.64,
+            "id": "G4-3",
+            "locator": "Figure 6, p. 07p8, 4 total species including tilapia. Mean reported in Experiment 2 results, p. 07p6."
           },
           {
             "total_species": 5,
             "native_species_derived": 4,
-            "mean": 0.38
+            "mean": 0.38,
+            "id": "G4-4",
+            "locator": "Figure 6, p. 07p8, 5 total species including tilapia. Mean reported in Experiment 2 results, p. 07p6."
           }
         ]
       }
@@ -232,7 +243,7 @@
           "locator": "Abstract, Aim, and final paragraph of Introduction"
         },
         "O": {
-          "text": "The team compared native and introduced species counts per lake. They removed the effects of temperature and lake area in stages and classified dominance using gillnet catches.",
+          "text": "Habit counted native fish species and introduced salmonid species detected per lake. The team compared the raw counts, then adjusted for temperature and finally for temperature and area. Gillnet catches also supplied a separate measure of dominance.",
           "locator": "Methods, fish sampling and Analyses. Figure 2c and Table 3."
         },
         "C": {
@@ -240,12 +251,12 @@
           "locator": "Methods, measurement of natural environmental variables. Figure 1 and Results, Salmonid dominance."
         },
         "E": {
-          "text": "The raw association was positive. After accounting for temperature and lake area, the authors found no significant association. These data give no clear support for a protective effect.",
+          "text": "The raw correlation was positive (R = 0.400). After adjustment for temperature and area it was weak and inconclusive (R = 0.069, p = 0.589). The authors found no evidence of resistance at this scale.",
           "locator": "Results, Gradients of species richness and composition, paragraph citing Figure 2c. Discussion, Introduced species."
         }
       },
       "app_verdict": "neutral",
-      "limitation": "A lake may lack salmonids because they could not reach it. A survey of species counts cannot isolate competition from access.",
+      "limitation": "Barriers can prevent salmonids from reaching a lake. A survey records occurrence. Reproduction requires separate evidence.",
       "findings": [
         {
           "id": "H1",
@@ -266,8 +277,8 @@
           "p_value": 0.001,
           "direction": "positive",
           "interpretation": "contradicts",
-          "summary": "The raw association runs opposite to the prediction. Shared environmental conditions can produce this pattern.",
-          "locator": "Results, Gradients of species richness and composition, text citing Figure 2c (article copy p. 5). Raw association in Figure 2c.",
+          "summary": "This unadjusted pattern runs opposite to the resistance prediction. Temperature and lake size help explain the shared pattern.",
+          "locator": "Results, Gradients of species richness and composition, p. 1157 (article copy p. 5), paragraph citing Figure 2c. Figure 2c shows the unadjusted association.",
           "url": "https://www.academia.edu/11993188/Native_and_introduced_fish_species_richness_in_Chilean_Patagonian_lakes_inferences_on_invasion_mechanisms_using_salmonid_free_lakes"
         },
         {
@@ -290,7 +301,7 @@
           "direction": "positive",
           "interpretation": "neutral",
           "summary": "After temperature adjustment the relationship was weaker and non-significant.",
-          "locator": "Results, Gradients of species richness and composition, text citing Figure 2c (article copy p. 5). Sentence on removing temperature.",
+          "locator": "Results, Gradients of species richness and composition, p. 1157 (article copy p. 5), paragraph citing Figure 2c. The text reports the temperature-adjusted correlation. Figure 2c shows only the raw data.",
           "url": "https://www.academia.edu/11993188/Native_and_introduced_fish_species_richness_in_Chilean_Patagonian_lakes_inferences_on_invasion_mechanisms_using_salmonid_free_lakes"
         },
         {
@@ -313,7 +324,7 @@
           "direction": "positive",
           "interpretation": "neutral",
           "summary": "After both adjustments, there was no significant relationship between the species counts.",
-          "locator": "Results, Gradients of species richness and composition, text citing Figure 2c (article copy p. 5). Residual regression after temperature and area.",
+          "locator": "Results, Gradients of species richness and composition, p. 1157 (article copy p. 5), paragraph citing Figure 2c. The text reports the residual regression after accounting for temperature and lake area. Figure 2c shows only the raw data.",
           "url": "https://www.academia.edu/11993188/Native_and_introduced_fish_species_richness_in_Chilean_Patagonian_lakes_inferences_on_invasion_mechanisms_using_salmonid_free_lakes"
         },
         {
@@ -383,7 +394,7 @@
           "locator": "Figure 1, p. 406, and Table 1, p. 407"
         },
         "E": {
-          "text": "The adjusted association was slightly negative and statistically inconclusive. Human activity indicators accounted for the largest share of the independent contributions in a separate model.",
+          "text": "After adjustment, the correlation was weak and inconclusive (Spearman ρ = −0.034, p = 0.400). A separate analysis attributed the largest share of the independent contribution to human activity indicators.",
           "locator": "Results, p. 405, Tables 1–2, p. 407"
         }
       },
@@ -446,38 +457,62 @@
         "summary": "PLOS corrected supporting Dataset S1. The published figures and analyses were unaffected."
       },
       "series": {
-        "finding": "L2",
         "measure": "Share of total independent contribution",
         "unit": "%",
         "source": "Table 2, p. 407",
+        "id": "table-2",
+        "method": "Hierarchical partitioning across subsets of seven predictors",
+        "sample_size": 597,
+        "url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0060028&type=printable#page=4",
         "values": [
           {
             "predictor": "GDP",
-            "share": 43.06
+            "share": 43.06,
+            "id": "gdp",
+            "source_label": "Gross domestic product",
+            "locator": "Table 2, p. 407, Gross domestic product row, Independent Effect (%) column."
           },
           {
             "predictor": "Urban area (%)",
-            "share": 13.94
+            "share": 13.94,
+            "id": "urban",
+            "source_label": "Percentage of urban area",
+            "locator": "Table 2, p. 407, Percentage of urban area row, Independent Effect (%) column."
           },
           {
             "predictor": "Population density",
-            "share": 13.36
+            "share": 13.36,
+            "id": "population",
+            "source_label": "Population density",
+            "locator": "Table 2, p. 407, Population density row, Independent Effect (%) column."
           },
           {
             "predictor": "Native species count",
-            "share": 5.16
+            "share": 5.16,
+            "id": "L2",
+            "source_label": "Number of native species",
+            "locator": "Table 2, p. 407, Number of native species row, Independent Effect (%) column."
           },
           {
             "predictor": "Altitudinal range",
-            "share": 7.11
+            "share": 7.11,
+            "id": "altitude",
+            "source_label": "Altitudinal range",
+            "locator": "Table 2, p. 407, Altitudinal range row, Independent Effect (%) column."
           },
           {
             "predictor": "Basin area",
-            "share": 15.08
+            "share": 15.08,
+            "id": "basin",
+            "source_label": "Basin area",
+            "locator": "Table 2, p. 407, Basin area row, Independent Effect (%) column."
           },
           {
             "predictor": "Net primary productivity",
-            "share": 2.26
+            "share": 2.26,
+            "id": "productivity",
+            "source_label": "Net primary productivity",
+            "locator": "Table 2, p. 407, Net primary productivity row, Independent Effect (%) column."
           }
         ]
       }
