@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState, useContext, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Art,
@@ -22,14 +22,7 @@ import { Icon } from "./icons";
 import "./style.css";
 import { Network } from "./network";
 
-const pages = [
-  "Overview",
-  "Network",
-  "Studies",
-  "Compare",
-  "Evidence",
-  "Sources",
-];
+import { pages, readRoute, studyLink, networkLink } from "./routes";
 const places = ["Guangdong, China", "Southern Chile", "Worldwide"];
 function Home() {
   const [filter, setFilter] = useState(0);
@@ -49,8 +42,8 @@ function Home() {
             <em>in freshwater fish</em>
           </h1>
           <p>
-            Does greater native fish diversity limit the growth or establishment
-            of non-native fish?
+            Do richer native fish communities limit the growth, occurrence or
+            establishment of non-native fish?
           </p>
           <div className="actions">
             <a className="btn solid" href="#network">
@@ -98,14 +91,14 @@ function Home() {
     </>
   );
 }
-function Detail({ i }: { i: number }) {
+function Detail({ i, selection }: { i: number; selection?: string }) {
   const s = studies[i];
   return (
     <>
       <Heading section="Study explorer" title={titles[i]}>
         {s.title}
       </Heading>
-      <StudySwitch i={i} />
+      <StudySwitch i={i} selection={selection} />
       <div className="layout">
         <div className="panel box">
           {keys.map((k) => (
@@ -124,7 +117,7 @@ function Detail({ i }: { i: number }) {
           <div className="panel text">
             <div>
               <div className="small">{s.place}</div>
-              <h3>{s.short_name}</h3>
+              <h2>{s.short_name}</h2>
               <p>{s.design}</p>
             </div>
             <div>
@@ -135,10 +128,10 @@ function Detail({ i }: { i: number }) {
             </div>
             <p>{s.limitation}</p>
             <External url={s.doi_url}>Open publication</External>
-            <a className="link" href={"#network/" + s.id}>
+            <a className="link" href={networkLink(i, selection)}>
               <Icon name="network" /> Show in network
             </a>
-            <a className="link" href={"#studies/" + ((i + 1) % 3)}>
+            <a className="link" href={"#studies/" + ((i + 1) % studies.length)}>
               Next study <Icon name="arrow" />
             </a>
           </div>
@@ -150,15 +143,15 @@ function Detail({ i }: { i: number }) {
 const insights = [
   [
     "What counts as resistance?",
-    "A species can grow slowly and still reproduce. Gu measured how well one fish performed. Habit and Leprieur asked how many introduced species occurred or established.",
+    "Slower growth can reduce an invader’s performance while still allowing reproduction. Gu measured tilapia performance. Habit counted introduced salmonid species detected in lakes. Leprieur counted non-native species with self-reproducing populations in river basins.",
   ],
   [
     "What did the researchers predict?",
-    "The same idea takes different forms. Gu predicted lower biomass and growth, while the other teams expected fewer introduced species in richer communities.",
+    "Biotic resistance predicts poorer invader performance or fewer non-native species where native richness is higher. Habit and Leprieur also considered competing explanations, including conditions that favour both groups or human activities that introduce fish.",
   ],
   [
     "Which measurements differ?",
-    "Catch weight and catch share are two ways to estimate biomass. A count of species answers a different question about establishment.",
+    "Catch mass measures weight. Catch share can fall simply because total catch rises. A lake record shows occurrence, while Leprieur required self-reproduction as evidence of establishment.",
   ],
   [
     "How did the setting change?",
@@ -166,7 +159,7 @@ const insights = [
   ],
   [
     "How strong is the evidence?",
-    "A non-significant adjusted test leaves the prediction unresolved. The workbook calls those studies “Questioned”. The app calls their adjusted tests neutral.",
+    "The workbook labels whole papers. Here, “Neutral” means a particular test was inconclusive. The raw and adjusted lake correlations use the same lakes, so they cannot count as independent evidence.",
   ],
 ];
 function Compare() {
@@ -200,18 +193,18 @@ function Compare() {
               <div className="small">
                 {s.short_name} · {s.scale}
               </div>
-              <h3>
+              <h2>
                 <a href={"#studies/" + i}>
                   {
                     [
-                      "Growth of one species",
-                      "Richness in lakes",
-                      "Richness across basins",
+                      "Growth and catch",
+                      "Occurrence in lakes",
+                      "Establishment in basins",
                     ][i]
                   }{" "}
                   <Icon name="out" />
                 </a>
-              </h3>
+              </h2>
               {keys.map((k, j) =>
                 focus && focus !== j + 1 ? null : (
                   <div className="unit" key={k}>
@@ -250,11 +243,19 @@ function Sources() {
         extracted findings.
       </Heading>
       <div className="actions">
-        <a className="btn solid" href="./research/EcoAIRE_HOCE.csv" download>
+        <a
+          className="btn solid"
+          href="./research/EcoAIRE_HOCE.csv"
+          download="EcoAIRE_HOCE.csv"
+        >
           <Icon name="download" />
           Findings CSV
         </a>
-        <a className="btn" href="./research/EcoAIRE_Studies.json" download>
+        <a
+          className="btn"
+          href="./research/EcoAIRE_Studies.json"
+          download="EcoAIRE_Studies.json"
+        >
           <Icon name="download" />
           Study data JSON
         </a>
@@ -270,7 +271,7 @@ function Sources() {
               <div className="label">
                 {s.short_name} · Row {s.workbook.row}
               </div>
-              <h3>{s.title}</h3>
+              <h2>{s.title}</h2>
               <p>{s.authors}</p>
               <p>{s.publication}</p>
               <div className="actions">
@@ -302,28 +303,37 @@ function Sources() {
     </>
   );
 }
-function route() {
-  const [name, n] = location.hash.slice(1).split("/");
-  return {
-    page: pages.find((p) => p.toLowerCase() === name) ?? "Overview",
-    i: ["0", "1", "2"].includes(n) ? Number(n) : 0,
-  };
-}
 function App() {
-  const [{ page, i }, navigate] = useState(route);
+  const [{ page, i, selection, node, invalid }, navigate] = useState(() =>
+    readRoute(location.hash),
+  );
   const [panel, show] = useState<Panel | null>(null);
+  const firstView = useRef(true);
+  useEffect(() => {
+    if (!firstView.current) {
+      const heading = document.querySelector("main h1");
+      if (heading instanceof HTMLElement) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+    firstView.current = false;
+  }, [page, invalid]);
   useEffect(() => {
     const update = () => {
       show(null);
-      navigate(route());
-      window.scrollTo(0, 0);
+      const hash = location.hash;
+      navigate((previous) => readRoute(hash, previous));
     };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
   useEffect(() => {
-    document.title = "EcoAIRE Explorer · " + page;
-  }, [page]);
+    document.title =
+      "EcoAIRE Explorer · " + (invalid ? "Unknown selection" : page);
+    // Keep the viewport still when inspecting another bar or network node.
+    window.scrollTo(0, 0);
+  }, [page, invalid, page === "Studies" || page === "Evidence" ? i : null]);
   return (
     <Show.Provider value={show}>
       <button
@@ -344,9 +354,12 @@ function App() {
               <a
                 key={p}
                 href={
-                  "#" +
-                  p.toLowerCase() +
-                  (["Studies", "Evidence"].includes(p) ? "/" + i : "")
+                  p === "Studies" || p === "Evidence"
+                    ? studyLink(p, i, selection)
+                    : p === "Network" &&
+                        (selection || page === "Studies" || page === "Evidence")
+                      ? networkLink(i, selection)
+                      : "#" + p.toLowerCase()
                 }
                 aria-current={page === p ? "page" : undefined}
               >
@@ -365,18 +378,28 @@ function App() {
         tabIndex={-1}
         className={page === "Overview" ? "" : "wrap page"}
       >
-        {page === "Overview" ? (
+        {invalid ? (
+          <section className="wrap page">
+            <h1>Selection unavailable</h1>
+            <p>
+              This link does not match a study or finding in the collection.
+            </p>
+            <a className="btn space" href="#overview">
+              Browse the studies
+            </a>
+          </section>
+        ) : page === "Overview" ? (
           <Home />
         ) : page === "Network" ? (
-          <Network />
+          <Network selected={node} selection={selection} />
         ) : page === "Compare" ? (
           <Compare />
         ) : page === "Sources" ? (
           <Sources />
         ) : page === "Studies" ? (
-          <Detail i={i} />
+          <Detail i={i} selection={selection} />
         ) : (
-          <Evidence i={i} />
+          <Evidence i={i} selection={selection} />
         )}
       </main>
       <footer>

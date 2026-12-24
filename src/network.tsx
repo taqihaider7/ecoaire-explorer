@@ -18,6 +18,8 @@ import {
 } from "./common";
 import { Icon } from "./icons";
 import "./network.css";
+import { locate, studyLink } from "./routes";
+import { charts } from "./research";
 
 const categories = {
   supports: ["Supports", "check"],
@@ -32,7 +34,7 @@ const captions: Record<string, string> = {
   G4: "Growth",
   H1: "Raw counts",
   H2: "Temperature",
-  H3: "Temp. + area",
+  H3: "Temperature and area",
   H4: "Connectivity",
   L1: "Adjusted counts",
   L2: "Model share",
@@ -78,13 +80,13 @@ const narrow: Layout = {
     [190, 454],
   ],
   leaves: {
-    G1: [44, 34],
-    G2: [135, 34],
-    G3: [46, 244],
+    G1: [52, 34],
+    G2: [142, 34],
+    G3: [52, 244],
     G4: [72, 345],
-    H1: [245, 34],
-    H2: [336, 34],
-    H3: [334, 244],
+    H1: [229, 34],
+    H2: [321, 34],
+    H3: [321, 244],
     H4: [308, 345],
     L1: [55, 461],
     L2: [325, 461],
@@ -101,12 +103,6 @@ const roleNames: Record<string, string> = {
 };
 const names = ["Gu", "Habit", "Leprieur"];
 const years = studies.map((s) => s.short_name.slice(-5, -1));
-const locate = (id: string) =>
-  studies.findIndex((s) => s.id === id || s.findings.some((f) => f.id === id));
-function readSelection() {
-  const id = location.hash.split("/")[1];
-  return locate(id) < 0 ? "BR" : id;
-}
 function SymbolDot({ kind }: { kind: string }) {
   const entry = categories[kind as keyof typeof categories];
   return (
@@ -118,16 +114,20 @@ function SymbolDot({ kind }: { kind: string }) {
 
 function Details({
   id,
+  selection,
   select,
   back,
 }: {
   id: string;
+  selection?: string;
   select: (id: string) => void;
   back: () => void;
 }) {
   const i = locate(id),
     s = studies[i],
     finding = s?.findings.find((f) => f.id === id);
+  const row =
+    selection !== id ? charts[i]?.find((r) => r.id === selection) : undefined;
   const show = useContext(Show);
   const [dimension, choose] = useState(3);
   const k = keys[dimension];
@@ -144,6 +144,17 @@ function Details({
               <Icon name="back" />
               {finding ? s.short_name : "Biotic resistance"}
             </button>
+            {row && (
+              <div className="tint">
+                <b>Selected chart value</b>
+                <p>{row.detail}</p>
+                {!finding && (
+                  <a className="link" href={studyLink("Evidence", i, row.id)}>
+                    Explore charts <Icon name="arrow" />
+                  </a>
+                )}
+              </div>
+            )}
             {finding ? (
               <>
                 <div className="label">
@@ -167,12 +178,17 @@ function Details({
                 </p>
                 <button
                   className="btn solid"
-                  onClick={() => show({ study: s, finding })}
+                  onClick={() =>
+                    show({ study: s, ...(row?.source ?? { finding }) })
+                  }
                 >
                   <Icon name="book" />
                   Inspect source
                 </button>
-                <a className="link" href={"#evidence/" + i}>
+                <a
+                  className="link"
+                  href={studyLink("Evidence", i, selection ?? finding.id)}
+                >
                   Explore charts <Icon name="arrow" />
                 </a>
               </>
@@ -203,7 +219,7 @@ function Details({
                 <b>{labels[k]}</b>
                 <p>{s.hoce[k].text}</p>
                 <Cite study={s} dimension={k} />
-                <a className="link" href={"#studies/" + i}>
+                <a className="link" href={studyLink("Studies", i, selection)}>
                   Full study <Icon name="arrow" />
                 </a>
               </>
@@ -215,8 +231,8 @@ function Details({
           <div className="label">The hypothesis</div>
           <h2>Biotic resistance</h2>
           <p>
-            Can a richer native fish community limit the growth or establishment
-            of non-native fish?
+            Can a richer native fish community limit the growth, occurrence or
+            establishment of non-native fish?
           </p>
           <h3>Three ways to test it</h3>
           {studies.map((paper, j) => (
@@ -261,10 +277,15 @@ function Details({
   );
 }
 
-export function Network() {
-  const [selected, setSelected] = useState(readSelection);
-  const [filter, setFilter] = useState("all");
-  const [focal, setFocal] = useState(0);
+export function Network({
+  selected,
+  selection,
+}: {
+  selected: string;
+  selection?: string;
+}) {
+  const [chosenFilter, setFilter] = useState("all");
+  const [chosenScope, setFocal] = useState(0);
   const [hover, setHover] = useState("");
   const [zoom, setZoom] = useState(1);
   const [small, setSmall] = useState(false);
@@ -281,19 +302,32 @@ export function Network() {
     const el = viewport.current!;
     const resize = new ResizeObserver(() => setSmall(el.clientWidth < 565));
     resize.observe(el);
-    const update = () => {
-      setSelected(readSelection());
-      setFilter("all");
-      setFocal(0);
-      setZoom(1);
-      setHover("");
-    };
-    window.addEventListener("hashchange", update);
-    return () => {
-      resize.disconnect();
-      window.removeEventListener("hashchange", update);
-    };
+    return () => resize.disconnect();
   }, []);
+  const selectedFinding = allFindings.find((f) => f.id === selected);
+  // Back can restore a node before a pending filter change has rendered.
+  // Never hide the selected node, even during that intermediate render.
+  const focal =
+    selectedFinding && selectedFinding.role !== "primary" ? 0 : chosenScope;
+  const filter =
+    selectedFinding && chosenFilter !== selectedFinding.interpretation
+      ? "all"
+      : chosenFilter;
+  useEffect(() => {
+    if (!selectedFinding) return;
+    if (selectedFinding.role !== "primary") setFocal(0);
+    setFilter((current) =>
+      current === selectedFinding.interpretation ? current : "all",
+    );
+  }, [selectedFinding]);
+  useEffect(() => {
+    if (selected === "BR" || !window.matchMedia("(max-width: 970px)").matches)
+      return;
+    const frame = requestAnimationFrame(() =>
+      details.current?.scrollIntoView({ block: "start" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [selected, small]);
   const layout = small ? narrow : wide;
   const place = ([x, y]: Point) => ({
     left: (x / layout.w) * 100 + "%",
@@ -304,16 +338,18 @@ export function Network() {
     (f) => filter === "all" || filter === f.interpretation,
   );
   const branch = locate(hover || selected);
-  const change = (id: string, scroll = true) => {
-    setSelected(id);
-    history.replaceState(null, "", id === "BR" ? "#network" : "#network/" + id);
-    if (scroll && window.matchMedia("(max-width: 970px)").matches)
-      requestAnimationFrame(() =>
-        details.current?.scrollIntoView({ block: "nearest" }),
-      );
+  const change = (id: string) => {
+    const hash = id === "BR" ? "#network" : "#network/" + id;
+    if (
+      location.hash === hash &&
+      id !== "BR" &&
+      window.matchMedia("(max-width: 970px)").matches
+    )
+      details.current?.scrollIntoView({ block: "start" });
+    else location.hash = hash;
   };
   function reset() {
-    change("BR", false);
+    change("BR");
     setFilter("all");
     setFocal(0);
     setZoom(1);
@@ -351,7 +387,7 @@ export function Network() {
     e.currentTarget.scrollLeft = anchor.left - dx;
     e.currentTarget.scrollTop = anchor.top - dy;
   }
-  function interactive(id: string, label: string) {
+  function interactive(id: string, label?: string) {
     return {
       "aria-label": label,
       "aria-pressed": id === selected,
@@ -375,7 +411,7 @@ export function Network() {
       className={active ? "lit" : ""}
     />
   );
-  const active = allFindings.find((f) => f.id === selected);
+  const active = selectedFinding;
   return (
     <section className="network-page">
       <div className="network-title row">
@@ -416,7 +452,7 @@ export function Network() {
                   key={kind}
                   aria-pressed={kind === filter}
                   onClick={() => {
-                    change("BR", false);
+                    change("BR");
                     setFilter(filter === kind ? "all" : kind);
                     setHover("");
                     setZoom(1);
@@ -496,7 +532,7 @@ export function Network() {
                     <button
                       className="node study-node"
                       style={place(layout.papers[i])}
-                      {...interactive(s.id, s.short_name + " · " + s.scale)}
+                      {...interactive(s.id)}
                     >
                       <Art index={i} tag={false} />
                       <strong>
@@ -511,7 +547,11 @@ export function Network() {
                         style={place(layout.leaves[f.id])}
                         {...interactive(
                           f.id,
-                          f.label +
+                          (f.label
+                            .toLowerCase()
+                            .includes(captions[f.id].toLowerCase())
+                            ? f.label
+                            : captions[f.id] + " · " + f.label) +
                             " · " +
                             categories[
                               f.interpretation as keyof typeof categories
@@ -519,7 +559,18 @@ export function Network() {
                         )}
                       >
                         <SymbolDot kind={f.interpretation} />
-                        <span className="cap">{captions[f.id]}</span>
+                        <span
+                          className={
+                            "cap" +
+                            (f.id === "H3"
+                              ? " multiline"
+                              : ["G1", "G2", "H1"].includes(f.id)
+                                ? " short"
+                                : "")
+                          }
+                        >
+                          {captions[f.id]}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -566,6 +617,7 @@ export function Network() {
           <Details
             key={selected}
             id={selected}
+            selection={selection}
             select={change}
             back={() =>
               viewport.current?.parentElement?.scrollIntoView({

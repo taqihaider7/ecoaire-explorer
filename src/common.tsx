@@ -1,5 +1,5 @@
 import {
-  useEffect,
+  useLayoutEffect,
   useRef,
   useContext,
   createContext,
@@ -7,10 +7,14 @@ import {
   type CSSProperties,
 } from "react";
 import { Icon } from "./icons";
-import research from "../research/EcoAIRE_Studies.json";
-export const { studies, network } = research;
-export type Study = (typeof studies)[number];
-type Finding = Study["findings"][number];
+import {
+  studies,
+  network,
+  stats,
+  type Study,
+  type RowSource,
+} from "./research";
+export { studies, network, stats, type Study } from "./research";
 export const titles = [
   "Nile tilapia growth",
   "Salmonids in Patagonian lakes",
@@ -24,22 +28,11 @@ export const labels = {
 };
 export type Dimension = keyof typeof labels;
 export const keys = Object.keys(labels) as Dimension[];
-export const format = (n: number) => n.toFixed(3).replace("-", "−");
-export function stats(f: Finding) {
-  if (f.statistic === "Independent contribution (%)")
-    return "Independent share = " + f.value.toFixed(2) + "%";
-  return (
-    f.statistic +
-    " = " +
-    format(f.value) +
-    (f.p_value == null ? "" : " · p " + f.p_operator + " " + format(f.p_value))
-  );
-}
 export type Panel =
   | "guide"
   | "methods"
   | { study: Study; dimension: Dimension }
-  | { study: Study; finding: Finding };
+  | ({ study: Study } & RowSource);
 export const Show = createContext<(panel: Panel | null) => void>(() => {});
 export function External({
   url,
@@ -88,11 +81,15 @@ export function Art({ index, tag = true }: { index: number; tag?: boolean }) {
     </div>
   );
 }
+const verdicts = new Map([
+  ["supports", "Supports growth suppression"],
+  ["neutral", "Inconclusive after adjustment"],
+  ["contradicts", "Contradicts the prediction"],
+]);
 export function Badge({ study }: { study: Study }) {
-  const neutral = study.app_verdict === "neutral";
   return (
-    <span className={"badge " + (neutral ? "neutral" : "")}>
-      {neutral ? "Neutral after adjustment" : "Supports growth suppression"}
+    <span className={"badge " + study.app_verdict}>
+      {verdicts.get(study.app_verdict) ?? "Unclassified"}
     </span>
   );
 }
@@ -141,9 +138,11 @@ export function Heading({
 export function StudySwitch({
   i,
   evidence = false,
+  selection,
 }: {
   i: number;
   evidence?: boolean;
+  selection?: string;
 }) {
   const route = evidence ? "evidence" : "studies";
   return (
@@ -152,9 +151,14 @@ export function StudySwitch({
         name="Select publication"
         options={["Gu · 2014", "Habit · 2012", "Leprieur · 2008"]}
         index={i}
-        onChange={(j) => (location.hash = route + "/" + j)}
+        onChange={(j) => {
+          if (j !== i) location.hash = route + "/" + j;
+        }}
       />
-      <a className="link" href={`#${evidence ? "studies" : "evidence"}/${i}`}>
+      <a
+        className="link"
+        href={`#${evidence ? "studies" : "evidence"}/${i}${selection ? "/" + selection : ""}`}
+      >
         {evidence ? "Read study" : "Explore evidence"}
         <Icon name="arrow" />
       </a>
@@ -195,7 +199,8 @@ function Guide() {
       </p>
       <p>
         In Compare, select a single dimension across all three papers. In
-        Evidence, select a bar to see its value and interpretation.
+        Evidence, select a bar and open its source. Copy the page address to
+        share that selection.
       </p>
       <div className="actions">
         <a className="btn solid" href="#compare" onClick={() => show(null)}>
@@ -216,10 +221,10 @@ function Methods() {
       </p>
       <h3>How to read the labels</h3>
       <p>
-        The workbook labels each publication. Our interpretation concerns one
-        focal test per study. A non-significant result is neutral. It leaves the
-        prediction unresolved. The workbook calls the two observational studies
-        “Questioned”.
+        The workbook labels each publication. Each study badge summarises a
+        focal test, and the network labels individual results. “Neutral” means
+        the test was inconclusive. The workbook classified both observational
+        papers as “Questioned”.
       </p>
       <p>
         The ten findings include related tests using the same samples. R²
@@ -239,17 +244,58 @@ function Methods() {
 }
 function Source({ panel }: { panel: Exclude<Panel, string> }) {
   const s = panel.study;
+  if ("contribution" in panel) {
+    const row = panel.contribution;
+    return (
+      <>
+        <span className="small">{s.short_name} · Global study</span>
+        <div className="tint">
+          <b>Independent share · {row.value}</b>
+          <p>
+            Share of the total independent contribution to variation in
+            established non-native fish richness.
+          </p>
+          <p>
+            {row.method} · {row.n} river basins
+          </p>
+        </div>
+        <p>{s.measurement_notes[1]}</p>
+        <h3>Where to look</h3>
+        <p>{row.locator}</p>
+        <p>{s.title}</p>
+        <div className="actions">
+          <External url={row.url}>Read full text</External>
+          <External url={s.doi_url}>Publisher</External>
+        </div>
+      </>
+    );
+  }
   const f = "finding" in panel ? panel.finding : undefined;
+  const treatment = "treatment" in panel ? panel.treatment : undefined;
   const x = "dimension" in panel ? s.hoce[panel.dimension] : undefined;
   return (
     <>
       <span className="small">
         {s.short_name} · {s.scale} study
       </span>
+      {treatment && (
+        <div className="tint">
+          <b>Selected treatment</b>
+          <p>{treatment.detail}</p>
+        </div>
+      )}
+      {treatment && <h3>Regression across all treatments</h3>}
       <p>{f?.summary ?? x?.text}</p>
+      {f?.role === "field" && <p>{s.measurement_notes[0]}</p>}
       {f && (
         <div className="tint">
           <b>{stats(f)}</b>
+          {f.statistic === "R²" && (
+            <p>
+              R² measures model fit. The authors report a {f.direction}{" "}
+              relationship.
+            </p>
+          )}
           <p>
             {f.method} · {f.sample_size} {f.sample_unit}
           </p>
@@ -265,7 +311,7 @@ function Source({ panel }: { panel: Exclude<Panel, string> }) {
         </div>
       )}
       <h3>Where to look</h3>
-      <p>{f?.locator ?? x?.locator}</p>
+      <p>{treatment?.locator ?? f?.locator ?? x?.locator}</p>
       <p>{s.title}</p>
       <div className="actions">
         <External url={f?.url ?? s.full_text}>Read full text</External>
@@ -278,10 +324,15 @@ function Source({ panel }: { panel: Exclude<Panel, string> }) {
 export function Dialog({ panel }: { panel: Panel }) {
   const ref = useRef<HTMLDialogElement>(null),
     show = useContext(Show);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = ref.current!;
+    const opener = document.activeElement;
     d.showModal();
-    return () => d.close();
+    return () => {
+      d.close();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
+    };
   }, []);
   const title =
     panel === "guide"
@@ -290,7 +341,9 @@ export function Dialog({ panel }: { panel: Panel }) {
         ? "Methods & credits"
         : "finding" in panel
           ? panel.finding.label
-          : labels[panel.dimension];
+          : "contribution" in panel
+            ? panel.contribution.label
+            : labels[panel.dimension];
   return (
     <dialog
       ref={ref}

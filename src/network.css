@@ -528,3 +528,37 @@
     padding: 11px 7px;
   }
 }
+
+.leaf .cap.multiline {
+  width: 15cqw;
+  white-space: normal;
+  text-align: center;
+}
+.compact .leaf .cap.multiline {
+  width: 23cqw;
+}
+.compact .leaf .cap,
+.compact .study-node strong {
+  font-size: max(11px, 3.15cqw);
+}
+@media (max-width: 365px) {
+  .compact .leaf .cap {
+    width: max-content;
+    max-width: 25cqw;
+    text-wrap: balance;
+    white-space: normal;
+    text-align: center;
+  }
+  .compact .leaf .cap.multiline {
+    width: 25cqw;
+  }
+  .compact .leaf .short {
+    max-width: 18cqw;
+  }
+  .compact .study-node {
+    width: 29cqw;
+  }
+  .compact .study-node span {
+    font-size: 10px;
+  }
+}

@@ -1,71 +1,17 @@
-import { useContext, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useRef, type CSSProperties } from "react";
 import {
   Badge,
   Heading,
   Show,
   StudySwitch,
-  format,
   stats,
   studies,
   titles,
-  type Study,
 } from "./common";
+import { charts } from "./research";
+import { studyLink } from "./routes";
 import { Icon } from "./icons";
 
-type Row = {
-  name: string;
-  fraction: number;
-  value: string;
-  detail: string;
-  finding: string;
-};
-function chartRows(s: Study): Row[] {
-  if (s.id === "habit2012") {
-    return s.findings
-      .filter((f) => f.role !== "context")
-      .map((f, i) => ({
-        name: ["Unadjusted", "Temperature", "Temperature + area"][i],
-        fraction: f.value,
-        value: format(f.value),
-        detail: stats(f) + " · " + f.summary,
-        finding: f.id,
-      }));
-  }
-  const data = s.series;
-  if (!data) throw Error("Missing published series");
-  if (data.finding === "G4") {
-    return data.values.map((r) => {
-      if (!("mean" in r)) throw Error("Expected treatment mean");
-      return {
-        name: r.native_species_derived + " native species",
-        fraction: r.mean / 2,
-        value: r.mean.toFixed(2) + " g/g",
-        detail:
-          r.total_species +
-          " total species including tilapia · " +
-          r.mean.toFixed(2) +
-          " g/g mean relative growth",
-        finding: data.finding,
-      };
-    });
-  }
-  return data.values
-    .map((r) => {
-      if (!("share" in r)) throw Error("Expected independent contribution");
-      return {
-        name: r.predictor,
-        fraction: r.share / 100,
-        value: r.share.toFixed(2) + "%",
-        detail:
-          r.predictor +
-          " · " +
-          r.share.toFixed(2) +
-          "% of the total independent contribution",
-        finding: data.finding,
-      };
-    })
-    .sort((a, b) => b.fraction - a.fraction);
-}
 const chartCopy = [
   [
     "Tilapia growth over two weeks",
@@ -74,7 +20,7 @@ const chartCopy = [
   ],
   [
     "Species counts across 63 lakes",
-    "Correlation (R) of native and introduced salmonid species counts as the authors accounted for lake conditions.",
+    "Correlation (R) between native fish richness and introduced salmonid richness in the same lakes, before and after adjustment.",
     "Results · Lake richness",
   ],
   [
@@ -83,71 +29,119 @@ const chartCopy = [
     "Table 2 · Contributions",
   ],
 ];
-function Chart({ i, s }: { i: number; s: Study }) {
-  const rows = chartRows(s);
-  const [selected, select] = useState(
-    i === 1
-      ? 2
-      : i === 2
-        ? rows.findIndex((r) => r.name === "Native species count")
-        : 0,
-  );
-  const show = useContext(Show);
-  const current = rows[selected];
-  const [heading, description, link] = chartCopy[i];
-  const finding = s.findings.find((f) => f.id === current.finding)!;
-  return (
-    <section className="box panel">
-      <div className="label">{s.short_name}</div>
-      <h3>{heading}</h3>
-      <p>{description}</p>
-      <div className="bars" role="group" aria-label="Select a value to inspect">
-        {rows.map((r, j) => (
-          <button
-            key={r.name}
-            className="bar"
-            onClick={() => select(j)}
-            aria-pressed={selected === j}
-          >
-            <span>{r.name}</span>
-            <i style={{ "--pct": r.fraction * 100 + "%" } as CSSProperties} />
-            <strong>{r.value}</strong>
-          </button>
-        ))}
-      </div>
-      <div className="dataPoint" aria-live="polite">
-        {current.detail}
-      </div>
-      {i === 0 && <p>{s.measurement_notes[2]}</p>}
-      {i === 2 && (
-        <p>
-          These percentages describe relative importance. The separate test of
-          biotic resistance in Table 1 shows direction.
-        </p>
-      )}
-      <div className="actions">
-        <button className="link" onClick={() => show({ study: s, finding })}>
-          {link} <Icon name="book" />
-        </button>
-      </div>
-    </section>
-  );
-}
-export function Evidence({ i }: { i: number }) {
+
+export function Evidence({ i, selection }: { i: number; selection?: string }) {
   const s = studies[i],
     show = useContext(Show);
+  const rows = charts[i];
+  const [heading, description, link] = chartCopy[i];
+  const selected = selection ?? ["G4-0", "H3", "L2"][i];
+  const current = rows.find((r) => r.id === selected);
+  const finding = s.findings.find((f) => f.id === selected);
+  // Some network findings have no corresponding bar. Keep the requested
+  // statistic above the related chart and leave that chart unselected.
+  const standalone = !current && finding;
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // Following the Table 1 link can insert the result above the viewport.
+    if (
+      standalone &&
+      panel.current &&
+      panel.current.getBoundingClientRect().top < 0
+    ) {
+      panel.current.scrollIntoView({ block: "start" });
+      panel.current.focus({ preventScroll: true });
+    }
+  }, [standalone]);
   return (
     <>
       <Heading section="Evidence explorer" title="What did the studies find?">
-        Select a chart row to inspect a value. Open a finding for its method and
-        exact source.
+        Select a bar to see its value and source. Each selection has its own
+        link.
       </Heading>
-      <StudySwitch i={i} evidence />
+      <StudySwitch i={i} selection={selection} evidence />
+      {standalone && (
+        <section
+          ref={panel}
+          tabIndex={-1}
+          className="tint selected-finding"
+          aria-live="polite"
+        >
+          <div className="label">
+            {s.short_name} · {finding.id} · Selected finding
+          </div>
+          <h2>{finding.label}</h2>
+          <b>{stats(finding)}</b>
+          <p>{finding.summary}</p>
+          <button className="link" onClick={() => show({ study: s, finding })}>
+            Inspect source <Icon name="book" />
+          </button>
+        </section>
+      )}
       <div className="layout">
-        <Chart key={s.id} i={i} s={s} />
+        <section className="box panel">
+          <div className="label">
+            {s.short_name}
+            {standalone && " · Related chart"}
+          </div>
+          <h2>{heading}</h2>
+          <p>{description}</p>
+          <div
+            className="bars"
+            role="group"
+            aria-label="Select a value to inspect"
+          >
+            {rows.map((r) => (
+              <button
+                key={r.id}
+                className="bar"
+                onClick={() => {
+                  location.hash = studyLink("Evidence", i, r.id);
+                }}
+                aria-pressed={current?.id === r.id}
+              >
+                <span>{r.name}</span>
+                <i
+                  style={{ "--pct": r.fraction * 100 + "%" } as CSSProperties}
+                />
+                <strong>{r.value}</strong>
+              </button>
+            ))}
+          </div>
+          <div className="dataPoint" aria-live="polite">
+            {current?.detail ?? "Select a bar to inspect its source."}
+          </div>
+          {i === 0 && <p>{s.measurement_notes[2]}</p>}
+          {i === 1 && (
+            <p>
+              Figure 2c shows the raw counts. The Results text gives the two
+              adjusted correlations.
+            </p>
+          )}
+          {i === 2 && (
+            <p>
+              These shares have no direction. The{" "}
+              <a className="link" href={studyLink("Evidence", i, "L1")}>
+                Table 1 test
+              </a>{" "}
+              asks whether richer basins had fewer established non-native
+              species.
+            </p>
+          )}
+          {current && (
+            <div className="actions">
+              <button
+                className="link"
+                onClick={() => show({ study: s, ...current.source })}
+              >
+                {link} <Icon name="book" />
+              </button>
+            </div>
+          )}
+        </section>
         <aside className="box panel">
           <div className="label">Findings</div>
-          <h3>{titles[i]}</h3>
+          <h2>{titles[i]}</h2>
           <Badge study={s} />
           <div className="space">
             {s.findings.map((f) => (
@@ -167,10 +161,11 @@ export function Evidence({ i }: { i: number }) {
         </aside>
       </div>
       <div className="tint space">
-        <b>Reading this result</b>
+        <b>Reading this study</b>
         <p>
           {s.hoce.E.text} {s.limitation}
         </p>
+        {i === 0 && <p>{s.measurement_notes[0]}</p>}
       </div>
     </>
   );
