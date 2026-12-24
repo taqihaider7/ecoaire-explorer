@@ -445,7 +445,8 @@ footer .link {
 .box h2 {
   font-size: 29px;
 }
-.panel h3 {
+.panel h2 {
+  font-size: 24px;
   margin: 8px 0 12px;
 }
 .layout {
@@ -541,7 +542,7 @@ footer .link {
   font-size: 14px;
   padding: 9px 14px;
 }
-.cmp h3 {
+.cmp h2 {
   font-size: 23px;
   margin: 6px 0 11px;
 }
@@ -691,7 +692,7 @@ dialog .actions {
   border-radius: 10px;
   aspect-ratio: 3.1;
 }
-.src h3 {
+.src h2 {
   font-size: 22px;
 }
 .src .actions {
@@ -744,7 +745,7 @@ dialog .actions {
   .tag {
     margin: 10px;
   }
-  .cmp h3 {
+  .cmp h2 {
     font-size: 22px;
   }
 }
@@ -1044,4 +1045,22 @@ main:focus {
   .panel {
     padding: 15px;
   }
+}
+
+.badge.contradicts {
+  background: #fff0eb;
+  color: #8a3026;
+}
+.selected-finding {
+  margin-bottom: 20px;
+}
+.selected-finding h2 {
+  font-size: 24px;
+  margin: 6px 0;
+}
+.selected-finding .link {
+  margin-top: 10px;
+}
+dialog h2 {
+  overflow-wrap: anywhere;
 }

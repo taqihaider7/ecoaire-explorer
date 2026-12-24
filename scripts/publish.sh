@@ -1,61 +1,70 @@
 #!/usr/bin/env bash
-# First publication of the reviewed EcoAIRE release. Never force-push.
+# Release an existing Pages project from a checkout or an extracted archive.
+# The default action is local only. Never change the caller's Git index.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-owner=taqihaider7
-repo=ecoaire-explorer
-target="$owner/$repo"
-url="https://$owner.github.io/$repo/"
-remote="https://github.com/$target.git"
 stop() { echo "$*" >&2; exit 1; }
-for program in git gh curl; do
-  command -v "$program" >/dev/null || stop "Install $program and try again."
-done
-[[ -s docs/index.html && -e docs/.nojekyll && -s METHODOLOGY.pdf ]] || stop "Incomplete release."
+mode=${1:---check}
+[[ $# -le 1 && ( "$mode" == --check || "$mode" == --deploy ) ]] || stop "Use --check or --deploy."
+target=taqihaider7/ecoaire-explorer
+remote="https://github.com/$target.git"
+site="https://taqihaider7.github.io/ecoaire-explorer/"
+base=d5b39b14b0ee2c307910bbeb150e0585f3ee2be2
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+temp=$(cd "$temp" && pwd)
+release="$temp/release"
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_COMMON_DIR
+node scripts/release.mjs stage "$release" >"$temp/manifest"
+cd "$release"
+git init -q -b main
+git config core.autocrlf false
+git --literal-pathspecs add --force --pathspec-from-file="$temp/manifest"
+git ls-files >"$temp/staged"
+diff -u "$temp/manifest" "$temp/staged" || stop "The staged files do not match the release list."
+cat "$temp/staged"
+tree=$(git write-tree)
+echo "Reviewed file set staged in a temporary directory. Tree $tree"
+node scripts/release.mjs check
+if [[ "$mode" == --check ]]; then
+  echo "Local check only. No GitHub changes."
+  exit 0
+fi
+
 export GH_HOST=github.com
-gh auth status --hostname github.com >/dev/null 2>&1 || gh auth login --hostname github.com --web --git-protocol https
-[[ "$(gh api user --jq .login)" == "$owner" ]] || stop "Select the $owner account with gh auth switch and retry."
-if [[ ! -e .git ]]; then
-  git init -b main
-fi
-if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
-  git add .gitignore README.md METHODOLOGY.pdf package.json package-lock.json index.html tsconfig.json playwright.config.ts docs public research scripts screenshots src tests
-  git -c user.name="$owner" -c user.email="$owner@users.noreply.github.com" commit -m "Publish EcoAIRE freshwater evidence explorer"
-fi
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || stop "Review and commit pending changes before publishing."
-[[ "$(git rev-list --count HEAD)" == 1 ]] || stop "Use an extracted release for first publication."
-if ! gh api "repos/$target" --silent 2>/dev/null; then
-  gh repo create "$target" --public --description "Biotic resistance in freshwater fish | Interactive comparison of three studies"
-fi
-[[ "$(gh api "repos/$target" --jq .visibility)" == public ]] || stop "Repository is not public."
+gh auth status --hostname github.com >/dev/null 2>&1 || stop "Sign in with gh auth login --hostname github.com and run again."
+[[ "$(gh api "repos/$target" --jq '.visibility == "public" and .permissions.push')" == true ]] || stop "Check the target repository and write access."
+[[ "$(gh api "repos/$target/pages" --jq '.source.branch + .source.path')" == main/docs ]] || stop "Review Pages configuration. Expected main and /docs."
 authgit() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
-refs=$(authgit ls-remote --heads "$remote")
-if [[ -z "$refs" ]]; then
-  authgit push "$remote" HEAD:refs/heads/main
-elif [[ "$(gh api "repos/$target/git/commits/$(gh api "repos/$target/commits/main" --jq .sha)" --jq .tree.sha)" != "$(git rev-parse HEAD^{tree})" ]]; then
-  stop "Existing repository has different content. Stopping without changes."
+authgit fetch --quiet --depth=1 --no-tags "$remote" refs/heads/main
+head=$(git rev-parse FETCH_HEAD)
+if [[ "$(git rev-parse FETCH_HEAD^{tree})" == "$tree" ]]; then
+  echo "The same tree is already on main. Verifying the deployment."
+  commit=$head
+elif [[ "$head" == "$base" ]]; then
+  echo "Updating $target from reviewed commit $head"
+  git diff --stat "$head" "$tree"
+  login=$(gh api user --jq '.login')
+  userid=$(gh api user --jq '.id')
+  commit=$(git -c user.name="$login" -c user.email="$userid+$login@users.noreply.github.com" \
+    commit-tree "$tree" -p "$head" -m 'Correct scientific traceability and secure the EcoAIRE Pages release')
+else
+  stop "Remote main changed to $head. Review those changes before releasing."
 fi
-if ! gh api "repos/$target/pages" --silent 2>/dev/null; then
-  gh api --method POST "repos/$target/pages" --input - --silent <<'JSON'
-{"source":{"branch":"main","path":"/docs"}}
-JSON
+
+# Rebuild in isolation and refuse to ship stale or locally modified assets.
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+npm test
+npm run check:release
+git diff --exit-code --quiet || stop "The clean build differs from the staged release."
+node_modules/.bin/playwright install chromium
+ECOAIRE_CHECK_PREVIEW=1 npm run test:browser -- --workers=2
+if [[ "$commit" != "$head" ]]; then
+  authgit push "$remote" "$commit:refs/heads/main"
 fi
-[[ "$(gh api "repos/$target/pages" --jq '.source.branch + .source.path')" == main/docs ]] || stop "Review the existing Pages configuration."
-echo "Repository https://github.com/$target"
-echo "Checking GitHub Pages for up to ten minutes..."
-tempdir=$(mktemp -d)
-trap 'rm -rf "$tempdir"' EXIT
-for attempt in {1..60}; do
-  if curl -fsL --max-time 15 "$url" -o "$tempdir/index.html" && cmp -s docs/index.html "$tempdir/index.html"; then
-    ok=yes
-    for asset in docs/assets/* docs/research/*; do
-      curl -fsL --max-time 20 "$url${asset#docs/}" -o "$tempdir/file" && cmp -s "$asset" "$tempdir/file" || ok=no
-    done
-    if [[ "$ok" == yes ]]; then
-      echo "Verified $url"
-      exit 0
-    fi
-  fi
-  sleep 10
-done
-stop "Check https://github.com/$target/settings/pages for build status. Public files could not be verified."
+echo "Remote release commit $commit"
+node scripts/verify-site.mjs --wait
+ECOAIRE_CHECK_PREVIEW=0 BASE_URL="$site" npm run test:browser -- --workers=2
+[[ "$(gh api "repos/$target/commits/main" --jq .sha)" == "$commit" ]] || stop "Remote main changed during verification."
+echo "Verified $site at $commit"

@@ -19,7 +19,9 @@ test("filter by scale, inspect a source and close with Escape", async ({
 
 test("compare measures and inspect lake adjustments", async ({ page }) => {
   await page.goto("./#compare");
-  await page.getByRole("button", { name: "Operationalization" }).click();
+  await page
+    .getByRole("button", { name: "Operationalization", exact: true })
+    .click();
   await expect(page.locator(".cmp")).toHaveCount(3);
   await expect(page.locator(".tint").first()).toContainText(
     "Which measurements differ?",
