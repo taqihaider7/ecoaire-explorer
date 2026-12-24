@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
+import { asCsv } from "../scripts/research-csv.mjs";
+import { validateResearch } from "../scripts/validate-research.mjs";
 
 const json = JSON.parse(readFileSync("research/EcoAIRE_Studies.json", "utf8"));
 const { studies } = json;
@@ -85,4 +87,74 @@ test("Static release supports project paths and ships the canonical data", () =>
       readFileSync("research/" + name),
     );
   assert.ok(existsSync("docs/.nojekyll"));
+});
+
+test("Both exports agree on every H/O/C/E field, finding and workbook reference", () => {
+  const csv = readFileSync("research/EcoAIRE_HOCE.csv", "utf8");
+  validateResearch(json, csv);
+  assert.throws(
+    () => validateResearch(json, csv.replace("Gu et al.", "Changed")),
+    /exports disagree/,
+  );
+});
+
+test("Validation catches bad classifications, links, duplicate IDs and stale shares", () => {
+  for (const [edit, reason] of [
+    [(d) => (d.studies[1].app_verdict = "ambiguous"), /verdict/],
+    [
+      (d) => (d.studies[2].findings[1].interpretation = "unknown"),
+      /interpretation/,
+    ],
+    [(d) => (d.studies[2].series.url = "https://example.org/"), /URL/],
+    [(d) => (d.studies[0].series.values[1].id = "G4-0"), /chart row/],
+    [(d) => (d.studies[2].findings[1].value = 43.06), /contribution/],
+    [(d) => (d.studies[1].hoce.O.locator = ""), /source/],
+  ]) {
+    const changed = structuredClone(json);
+    edit(changed);
+    assert.throws(() => validateResearch(changed, asCsv(changed)), reason);
+  }
+});
+
+test("The five means cite Figure 6 and the three lake analyses distinguish raw and adjusted sources", () => {
+  const series = studies[0].series;
+  assert.equal(series.finding, "G4");
+  series.values.forEach((v, i) => {
+    assert.equal(v.id, "G4-" + i);
+    assert.ok(
+      v.locator.includes("Figure 6, p. 07p8, " + (i + 1) + " total species"),
+    );
+    assert.match(v.locator, /Experiment 2 results, p. 07p6/);
+  });
+  for (const id of ["H1", "H2", "H3"]) {
+    const f = studies[1].findings.find((f) => f.id === id);
+    assert.match(f.locator, /p. 1157 .*Figure 2c/);
+    if (id !== "H1")
+      assert.match(
+        f.locator,
+        /text reports .*Figure 2c shows only the raw data/,
+      );
+  }
+});
+
+test("Each Table 2 value names its own row and the Independent Effect column", () => {
+  const { values, sample_size } = studies[2].series;
+  assert.equal(sample_size, 597);
+  assert.equal(values.length, 7);
+  for (const [id, label, share] of [
+    ["gdp", "Gross domestic product", 43.06],
+    ["basin", "Basin area", 15.08],
+    ["urban", "Percentage of urban area", 13.94],
+    ["population", "Population density", 13.36],
+    ["altitude", "Altitudinal range", 7.11],
+    ["L2", "Number of native species", 5.16],
+    ["productivity", "Net primary productivity", 2.26],
+  ]) {
+    const r = values.find((v) => v.id === id);
+    assert.deepEqual([r.source_label, r.share], [label, share]);
+    assert.equal(
+      r.locator,
+      "Table 2, p. 407, " + label + " row, Independent Effect (%) column.",
+    );
+  }
 });
